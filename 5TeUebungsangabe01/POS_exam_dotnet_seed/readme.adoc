@@ -1,0 +1,94 @@
+
+= POS Exams Seed Java
+
+A seed project to be used for
+POS examinations when using the **C#** and
+**.NET** stack to implement the
+solutions.
+
+
+The exam project has multiple-parts (subprojects),
+those starting with `Aufgabe` are meant for you to put
+your solutions into. The parts are:
+
+|===
+| Subproject                      | Description
+| `src/Aufgabe1_ORMapping`        | Put your **Aufgabe 1** solution here.
+| `test/Aufgabe1_ORMapping`       | Put your **Aufgabe 1** tests here.
+| `src/Aufgabe2_BusinessService`  | Put your **Aufgabe 2** solution here.
+| `test/Aufgabe2_BusinessService` | Put your **Aufgabe 2** tests here.
+| `src/Aufgabe3_RestfulApi`       | Put your **Aufgabe 3** solution here.
+| `test/Aufgabe3_RestfulApi`      | Put your **Aufgabe 3** tests here.
+| `src/SPG_Helper`                | **ingore**
+|===
+
+## First Step!
+
+Rename file `YOUR-CLASS_YOUR-NAME.txt` with your class and name!
+
+## Theory Questions
+
+Rename and use `YOUR-NAME-answers-to-theory-questions.adoc`
+or `YOUR-NAME-answers-to-theory-questions.md` to hand-in/write
+your answers for theory questions.
+
+
+## Part 1 / Aufgabe 1
+
+Is about implementing a class model which is mapped into a relational database.
+
+[frame=none]
+|===
+| Directory  | link:src/Aufgabe1_ORMapping[src/Aufgabe1_ORMapping]
+| Project definition  | link:src/Aufgabe1_ORMapping/Aufgabe1_ORMapping.csproj[src/Aufgabe1_ORMapping/Aufgabe1_ORMapping.csproj]
+| Project namespace  | `Aufgabe1_ORMapping`
+| Test project  | link:tests/Aufgabe1_ORMapping.Test[tests/Aufgabe1_ORMapping.Test]
+| Test project definition  | link:tests/Aufgabe1_ORMapping.Test/Aufgabe1_ORMapping.Test.csproj[tests/Aufgabe1_ORMapping.Test/Aufgabe1_ORMapping.Test.csproj]
+| Test namespace  | `Aufgabe1_ORMapping.Test`
+|===
+
+
+Mind the resulting database model.
+
+Implement tests to ensure your solution is correct and works.
+
+
+## Part 2 / Aufgabe 2
+
+Is about implementing some business logic calculations using mostly C# language features.
+
+[frame=none]
+|===
+| Directory  | link:src/Aufgabe2_BusinessService[src/Aufgabe2_BusinessService]
+| Project definition  | link:src/Aufgabe2_BusinessService/Aufgabe2_BusinessService.csproj[src/Aufgabe2_BusinessService/Aufgabe2_BusinessService.csproj]
+| Project namespace  | `Aufgabe2_BusinessService`
+| Test project  | link:tests/Aufgabe2_BusinessService.Test[tests/Aufgabe2_BusinessService.Test]
+| Test project definition  | link:tests/Aufgabe2_BusinessService.Test/Aufgabe2_BusinessService.Test.csproj[tests/Aufgabe2_BusinessService.Test/Aufgabe2_BusinessService.Test.csproj]
+| Test namespace  | `Aufgabe2_BusinessService.Test`
+|===
+
+No persistence and no frontend needs to be implemented.
+
+Generate the required test data inside your tests.
+
+
+## Part 3 / Aufgabe 3
+
+A RESTful API implementation. Showcase your skills in implementing and testing a RESTful API.
+
+[frame=none]
+|===
+| Directory  | link:src/Aufgabe3_RestfulApi[src/Aufgabe3_RestfulApi]
+| Project definition  | link:src/Aufgabe3_RestfulApi/Aufgabe3_RestfulApi.csproj[src/Aufgabe3_RestfulApi/Aufgabe3_RestfulApi.csproj]
+| Project namespace  | `Aufgabe3_RestfulApi`
+| Test project  | link:tests/Aufgabe3_RestfulApi.Test[tests/Aufgabe3_RestfulApi.Test]
+| Test project definition  | link:tests/Aufgabe3_RestfulApi.Test/Aufgabe3_RestfulApi.Test.csproj[tests/Aufgabe3_RestfulApi.Test/Aufgabe3_RestfulApi.Test.csproj]
+| Test namespace  | `Aufgabe3_RestfulApi.Test`
+|===
+
+No persistence implementation is expected.
+
+Generate the required test data inside your tests.
+
+
+## Good luck!
