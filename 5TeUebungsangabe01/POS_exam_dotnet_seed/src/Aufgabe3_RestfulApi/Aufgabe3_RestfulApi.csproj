@@ -18,6 +18,11 @@
 		<PackageReference Include="Scalar.AspNetCore" />
 	</ItemGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\Aufgabe1_ORMapping\Aufgabe1_ORMapping.csproj" />
+      <ProjectReference Include="..\Aufgabe2_BusinessServices\Aufgabe2_BusinessServices.csproj" />
+    </ItemGroup>
+
 
 
 </Project>

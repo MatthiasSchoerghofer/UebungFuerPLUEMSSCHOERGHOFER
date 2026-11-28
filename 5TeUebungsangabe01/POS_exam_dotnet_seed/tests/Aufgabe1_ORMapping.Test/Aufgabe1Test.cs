@@ -20,16 +20,16 @@ public class Aufgabe1Test
         this.output = output;
     }
 
-    private AppDbContext GetEmptyDbContext()
+    private FitnessContext GetEmptyDbContext()
     {
-        var options = new DbContextOptionsBuilder<AppDbContext>()
+        var options = new DbContextOptionsBuilder<FitnessContext>()
             .UseSqlite(@"Data Source=app.db")
             .LogTo(output.WriteLine)
             .EnableSensitiveDataLogging()
             .EnableDetailedErrors()
             .Options;
 
-        var db = new AppDbContext(options);
+        var db = new FitnessContext(options);
         db.Database.EnsureDeleted();
         db.Database.EnsureCreated();
         return db;
