@@ -1,4 +1,5 @@
 ﻿using Aufgabe1_ORMapping.Infrastructure;
+using Aufgabe1_ORMapping.Model;
 using Microsoft.EntityFrameworkCore;
 
 namespace Aufgabe1_ORMapping.Test;
@@ -34,10 +35,25 @@ public class Aufgabe1Test
         db.Database.EnsureCreated();
         return db;
     }
-
+    
     [Fact]
-    public void CreateDatabaseTest()
+    public void NewTrainerTest()
     {
         using var db = GetEmptyDbContext();
+
+        var trainer = new Trainer("Max", "musti", "goy", true);
+        
+        db.Trainers.Add(trainer);
+        db.SaveChanges();
+        db.ChangeTracker.Clear();
+
+        var result = db.Trainers.FirstOrDefault();
+        
+        Assert.NotNull(result);
+        Assert.True(result.Id > 0);
+        Assert.Equal("Max", trainer.FirstName);
+        Assert.Equal("musti", trainer.LastName);
+        Assert.Equal("goy", trainer.Specialization);
+        Assert.True(result.IsExternal);
     }
 }
