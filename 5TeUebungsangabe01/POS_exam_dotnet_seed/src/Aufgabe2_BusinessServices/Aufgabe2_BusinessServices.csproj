@@ -9,7 +9,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Folder Include="Cmds\"/>
         <Folder Include="Exceptions\"/>
         <Folder Include="Model\"/>
     </ItemGroup>
