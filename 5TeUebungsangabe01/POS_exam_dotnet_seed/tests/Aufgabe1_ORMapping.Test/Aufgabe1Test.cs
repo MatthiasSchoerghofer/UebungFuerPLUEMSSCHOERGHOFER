@@ -56,4 +56,63 @@ public class Aufgabe1Test
         Assert.Equal("goy", trainer.Specialization);
         Assert.True(result.IsExternal);
     }
+
+    [Fact]
+    public void Trainer_HasMultipleSessions()
+    {
+        using var db = GetEmptyDbContext();
+
+        var trainer = new Trainer(
+            "Max",
+            "musti",
+            "Ayri",
+            true);
+
+        var room = new Room("beidl", "kalt");
+        
+        var session1 = new TrainingSession(
+            new DateTime(2026, 12, 1),
+            "Yoga", 60, 10, room, trainer);
+        
+        var session2 = new TrainingSession(
+            new DateTime(2026, 12, 2),
+            "Yoga", 45, 15, room, trainer);
+        
+        db.TrainingSessions.AddRange(session1,session2);
+        db.SaveChanges();
+        
+        db.ChangeTracker.Clear();
+        
+        var result = db.Trainers
+            .Include(x => x.Sessions)
+            .FirstOrDefault();
+        
+        Assert.NotNull(result);
+        
+        Assert.Equal(2, result.Sessions.Count);
+        
+        Assert.Contains(result.Sessions,
+            s => s.DurationMinutes == 60);
+
+        Assert.Contains(result.Sessions,
+            s => s.DurationMinutes == 45);
+    }
+    
+    [Fact]
+    public void Trainer_WithoutFirstName_CannotBeSaved()
+    {
+        // Arrange
+        using var db = GetEmptyDbContext();
+
+        var trainer = new Trainer(
+            "Max", "Muster", "Yoga", false);
+
+        trainer.FirstName = null!;
+
+        db.Trainers.Add(trainer);
+
+        // Act & Assert
+        Assert.Throws<DbUpdateException>(
+            () => db.SaveChanges());
+    }
 }
