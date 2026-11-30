@@ -11,6 +11,8 @@ public class SalesInvoice
     public Customer Customer { get; set; }
     public List<PaymentReceipt> PaymentReceipt { get; set; } = new();
 
+    private SalesInvoice() { }
+    
     public SalesInvoice(string documentNumber, DateTime invoiceDate, DateTime dueDate, Money totalAmount,
         InvoiceStatus status, Customer customer)
     {
