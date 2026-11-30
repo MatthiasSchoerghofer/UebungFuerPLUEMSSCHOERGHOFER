@@ -10,10 +10,11 @@
 
     <ItemGroup>
         <Folder Include="Cmds\"/>
-        <Folder Include="DTOs\"/>
         <Folder Include="Exceptions\"/>
-        <Folder Include="Model\"/>
-        <Folder Include="Services\"/>
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Aufgabe1_ORMapping\Aufgabe1_ORMapping.csproj" />
     </ItemGroup>
 
 </Project>
