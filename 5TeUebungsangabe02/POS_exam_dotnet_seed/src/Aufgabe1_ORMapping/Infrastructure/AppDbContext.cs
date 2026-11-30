@@ -15,15 +15,58 @@ namespace Aufgabe1_ORMapping.Infrastructure;
 public class AppDbContext : DbContext {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
-    // Todo: only for demonstration, should be replaced!
-    public DbSet<Model.Person> People => Set<Model.Person>();
+    
+    public DbSet<PaymentReceipt> PaymentReceipts => Set<PaymentReceipt>();
+    public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<SalesInvoice> SalesInvoices => Set<SalesInvoice>();
 
+    
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        //modelBuilder.Entity<Person>()...
-
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Customer>()
+            .HasMany(c => c.SalesInvoices)
+            .WithOne(s => s.Customer)
+            .IsRequired();
+        
+        modelBuilder.Entity<SalesInvoice>()
+            .HasMany(s => s.PaymentReceipt)
+            .WithOne()
+            .IsRequired();
+
+        modelBuilder.Entity<PaymentReceipt>()
+            .OwnsOne(p => p.AmountReceived);
+
+        modelBuilder.Entity<SalesInvoice>()
+            .OwnsOne(s => s.TotalAmount);
+
+        modelBuilder.Entity<SalesInvoice>()
+            .Property(s => s.Status)
+            .HasConversion<string>();
+        
+        modelBuilder.Entity<Customer>()
+            .Property(c => c.CustomerTier)
+            .HasConversion(
+                v => v == CustomerTier.Standard ? "S" :
+                    v == CustomerTier.Gold ? "G" : "P",
+                
+                v => v == "S" ? CustomerTier.Standard :
+                    v == "G" ? CustomerTier.Gold :
+                    CustomerTier.Platinum
+                );
+        
     }
 
-    // Todo: implement queries
+    public List<SalesInvoice> GetOverDueInvoices(int customerId, DateTime referanceDate)
+    {
+        return SalesInvoices
+            .Include(s => s.PaymentReceipt)
+            .Where(s => s.Customer.Id == customerId)
+            .Where(s => s.Status == InvoiceStatus.OPEN)
+            .Where(s => s.DueDate < referanceDate)
+            .Where(s => s.PaymentReceipt.Sum(p => p.AmountReceived.AmountInCents) < s.TotalAmount.AmountInCents)
+            .ToList();
+    }
+
 }
