@@ -1,5 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 
 namespace Aufgabe1_ORMapping.Model;
@@ -7,24 +6,50 @@ namespace Aufgabe1_ORMapping.Model;
 [Index(nameof(Code), IsUnique = true)]
 public class Depot
 {
-    public int Id { get; set; }
-    public string Code { get; set; }    
-    public string Name { get; set; }
-    [MinLength(1)]
+    public int Id { get; private set; }
+
+    [Required]
+    public string Code { get; set; } = null!;
+
+    [Required]
+    public string Name { get; set; } = null!;
+
+    [Range(1, int.MaxValue)]
     public int Capacity { get; set; }
     public bool Covered { get; set; } = true;
-    public Address Address { get; set; }
-    public List<Vehicle> Vehicles { get; set; }
-    
-    private Depot(){ }
 
-    public Depot(string code, string name, int capacity, bool covered, Address address, List<Vehicle> vehicles)
+    [Required]
+    public Address Address { get; set; } = null!;
+    public ICollection<Vehicle> Vehicles { get; } = new HashSet<Vehicle>();
+
+    private Depot()
+    {
+    }
+
+    public Depot(string code, string name, int capacity, Address address)
+        : this(code, name, capacity, true, address, [])
+    {
+    }
+
+    public Depot(
+        string code,
+        string name,
+        int capacity,
+        bool covered,
+        Address address,
+        List<Vehicle> vehicles)
     {
         Code = code ?? throw new ArgumentNullException(nameof(code));
         Name = name ?? throw new ArgumentNullException(nameof(name));
         Capacity = capacity;
         Covered = covered;
         Address = address ?? throw new ArgumentNullException(nameof(address));
-        Vehicles = vehicles ?? throw new ArgumentNullException(nameof(vehicles));
+
+        ArgumentNullException.ThrowIfNull(vehicles);
+        foreach (var vehicle in vehicles)
+        {
+            Vehicles.Add(vehicle);
+            vehicle.Depot = this;
+        }
     }
 }

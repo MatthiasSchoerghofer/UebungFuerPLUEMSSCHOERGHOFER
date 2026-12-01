@@ -1,6 +1,21 @@
-@Aufgabe3_RestfulApi_HostAddress = http://localhost:5278
+@host = http://localhost:5278
 
-GET {{Aufgabe3_RestfulApi_HostAddress}}/api/demos/
-Accept: application/json
+POST {{host}}/api/vehicles
+Content-Type: application/json
+
+{
+  "licensePlate": "W-48219K",
+  "brand": "Skoda",
+  "model": "Octavia Combi",
+  "mileageInKm": 42500,
+  "isAvailable": true
+}
 
 ###
+GET {{host}}/api/vehicles?page=1&pageSize=10
+
+###
+GET {{host}}/api/vehicles/1
+
+###
+GET {{host}}/api/vehicles/1/maintenance

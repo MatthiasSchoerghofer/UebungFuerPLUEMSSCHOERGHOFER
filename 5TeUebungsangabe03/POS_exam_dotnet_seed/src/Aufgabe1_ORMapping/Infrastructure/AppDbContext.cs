@@ -1,12 +1,15 @@
-﻿using Aufgabe1_ORMapping.Model;
+using Aufgabe1_ORMapping.Model;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Aufgabe1_ORMapping.Infrastructure;
 
 public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options)
-        : base(options) { }
+        : base(options)
+    {
+    }
 
     public DbSet<Depot> Depots => Set<Depot>();
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
@@ -17,54 +20,62 @@ public class AppDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        // Rich Type: VIN
-        modelBuilder.Entity<Vehicle>()
-            .Property(v => v.Vin)
-            .HasConversion(
-                v => v.ToString(),
-                v => new Vin(v))
-            .IsRequired();
+        var vehicles = modelBuilder.Entity<Vehicle>();
 
-        // Rich Type: LicensePlate
-        modelBuilder.Entity<Vehicle>()
-            .Property(v => v.LicensePlate)
-            .HasConversion(
-                v => v.ToString(),
-                v => new LicensePlate(v))
-            .IsRequired();
+        vehicles.Property(v => v.Vin)
+            .HasConversion(v => v.Value, value => new Vin(value));
 
-        // Enum: VehicleStatus
-        modelBuilder.Entity<Vehicle>()
-            .Property(v => v.Status)
-            .HasConversion(
-                v => v == VehicleStatus.AVAILABLE ? 'A' :
-                     v == VehicleStatus.RENTED ? 'R' :
-                     v == VehicleStatus.IN_MAINTENANCE ? 'M' : 'X',
+        vehicles.Property(v => v.LicensePlate)
+            .HasConversion(p => p.Value, value => new LicensePlate(value));
 
-                v => v == 'A' ? VehicleStatus.AVAILABLE :
-                     v == 'R' ? VehicleStatus.RENTED :
-                     v == 'M' ? VehicleStatus.IN_MAINTENANCE :
-                                VehicleStatus.RETIRED);
+        vehicles.Property(v => v.Status)
+            .HasConversion(EnumCodes(
+                (VehicleStatus.AVAILABLE, 'A'),
+                (VehicleStatus.RENTED, 'R'),
+                (VehicleStatus.IN_MAINTENANCE, 'M'),
+                (VehicleStatus.RETIRED, 'X')));
 
-        // Enum: FuelType
-        modelBuilder.Entity<Vehicle>()
-            .Property(v => v.FuelType)
-            .HasConversion(
-                v => v == FuelType.PETROL ? "PE" :
-                     v == FuelType.DIESEL ? "DI" :
-                     v == FuelType.ELECTRIC ? "EL" : "HY",
+        vehicles.Property(v => v.FuelType)
+            .HasConversion(EnumCodes(
+                (FuelType.PETROL, "PE"),
+                (FuelType.DIESEL, "DI"),
+                (FuelType.ELECTRIC, "EL"),
+                (FuelType.HYBRID, "HY")));
 
-                v => v == "PE" ? FuelType.PETROL :
-                     v == "DI" ? FuelType.DIESEL :
-                     v == "EL" ? FuelType.ELECTRIC :
-                                 FuelType.HYBRID);
-
-        // Enum: Transmission
         modelBuilder.Entity<PassengerCar>()
-            .Property(v => v.Transmission)
-            .HasConversion(
-                v => v == Transmission.MANUAL ? 'M' : 'A',
-                v => v == 'M' ? Transmission.MANUAL :
-                                Transmission.AUTOMATIC);
+            .Property(c => c.Transmission)
+            .HasConversion(EnumCodes(
+                (Transmission.MANUAL, 'M'),
+                (Transmission.AUTOMATIC, 'A')));
+
+        vehicles.OwnsMany(v => v.Inspections, inspections =>
+            inspections.Property(i => i.Passed)
+                .HasDefaultValue(true));
+
+        modelBuilder.Entity<Depot>()
+            .Property(d => d.Covered)
+            .HasDefaultValue(true);
+
+        // SQLite does not enforce RangeAttribute on INSERT or UPDATE.
+        modelBuilder.Entity<Depot>()
+            .ToTable(t => t.HasCheckConstraint("CK_Depot_Capacity", "Capacity > 0"));
+
+        vehicles.ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_Vehicle_Mileage", "MileageInKm >= 0");
+            t.HasCheckConstraint("CK_PassengerCar_Seats", "NumberOfSeats > 0");
+            t.HasCheckConstraint("CK_Transporter_Payload", "MaxPayloadInKg > 0");
+        });
+    }
+
+    private static ValueConverter<TEnum, TCode> EnumCodes<TEnum, TCode>(
+        params (TEnum Value, TCode Code)[] pairs)
+        where TEnum : struct, Enum
+        where TCode : notnull
+    {
+        var codes = pairs.ToDictionary(p => p.Value, p => p.Code);
+        var values = pairs.ToDictionary(p => p.Code, p => p.Value);
+
+        return new ValueConverter<TEnum, TCode>(value => codes[value], code => values[code]);
     }
 }

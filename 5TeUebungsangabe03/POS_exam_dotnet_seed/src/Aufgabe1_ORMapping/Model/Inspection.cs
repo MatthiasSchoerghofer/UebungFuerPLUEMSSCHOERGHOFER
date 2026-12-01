@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
 
 namespace Aufgabe1_ORMapping.Model;
 
@@ -6,8 +7,8 @@ namespace Aufgabe1_ORMapping.Model;
 public record Inspection(
     DateTime InspectionDate,
     bool Passed = true,
-    string? InspectorNote = null
-)
+    string? InspectorNote = null)
 {
-    public int Id;
-};
+    [Key]
+    public int Id { get; private set; }
+}

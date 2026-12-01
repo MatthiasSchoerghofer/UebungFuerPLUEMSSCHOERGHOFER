@@ -1,21 +1,15 @@
-﻿using System.Text.RegularExpressions;
-using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 namespace Aufgabe1_ORMapping.Model;
 
-    [Owned]
-    public record Vin
+public sealed record Vin
+{
+    [Required, RegularExpression("[A-HJ-NPR-Z0-9]{17}")]
+    public string Value { get; }
+
+    public Vin(string value)
     {
-        public string Value { get; }
-
-        public Vin(string value)
-        {
-            if (string.IsNullOrWhiteSpace(value) ||
-                !Regex.IsMatch(value, @"\A[A-HJ-NPR-Z0-9]{17}\z"))
-            {
-                throw new ArgumentException("Invalid VIN");
-            }
-
-            Value = value;
-        }
+        Value = value;
+        Validator.ValidateObject(this, new ValidationContext(this), validateAllProperties: true);
     }
+}
